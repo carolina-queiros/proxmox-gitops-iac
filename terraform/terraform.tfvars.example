@@ -1,0 +1,4 @@
+pm_api_url          = "https://10.10.20.10:8006/api2/json"
+pm_api_token_id     = "terraform@pve!gitops"
+pm_api_token_secret = "00000000-0000-0000-0000-000000000000"
+ssh_public_key      = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... carolina@lab"

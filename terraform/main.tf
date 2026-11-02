@@ -5,7 +5,7 @@ resource "proxmox_vm_qemu" "homelab_nodes" {
   vmid        = each.value.vmid
   clone       = "debian-12-cloudinit-template"
   full_clone  = true
-  agent       = 0
+  agent       = 1
   cores       = each.value.cores
   memory      = each.value.memory
   scsihw      = "virtio-scsi-single"
@@ -17,7 +17,7 @@ resource "proxmox_vm_qemu" "homelab_nodes" {
   }
   network {
     model  = "virtio"
-    bridge = "vmbr1"
+    bridge = "vmbr0"
   }
   os_type   = "cloud-init"
   ipconfig0 = "ip=${each.value.ip},gw=10.10.20.1"
