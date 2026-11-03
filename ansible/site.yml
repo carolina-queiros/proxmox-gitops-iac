@@ -21,6 +21,7 @@
         src: templates/sshd_config.j2
         dest: /etc/ssh/sshd_config
         mode: '0600'
+      notify: restart sshd
 
     - name: Allow SSH in UFW
       ufw:
@@ -33,3 +34,9 @@
         state: enabled
         policy: deny
         direction: incoming
+
+  handlers:
+    - name: restart sshd
+      service:
+        name: ssh
+        state: restarted
