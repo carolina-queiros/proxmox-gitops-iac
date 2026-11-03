@@ -1,0 +1,10 @@
+# Managed by Ansible
+Port {{ ssh_port_num }}
+Protocol 2
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+UsePAM yes
+X11Forwarding no
+PrintMotd no
+Subsystem sftp /usr/lib/openssh/sftp-server

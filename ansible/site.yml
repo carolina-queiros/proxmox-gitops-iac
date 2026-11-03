@@ -1,0 +1,35 @@
+---
+- name: Configure baseline homelab nodes
+  hosts: homelab
+  become: true
+  tasks:
+    - name: Install baseline packages and container runtime
+      apt:
+        name:
+          - curl
+          - git
+          - ufw
+          - fail2ban
+          - qemu-guest-agent
+          - docker.io
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Deploy hardened sshd_config
+      template:
+        src: templates/sshd_config.j2
+        dest: /etc/ssh/sshd_config
+        mode: '0600'
+
+    - name: Allow SSH in UFW
+      ufw:
+        rule: allow
+        port: "{{ hardened_ssh_port }}"
+        proto: tcp
+
+    - name: Enable UFW default deny incoming
+      ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
