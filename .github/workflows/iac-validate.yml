@@ -1,0 +1,20 @@
+name: IaC Validation
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+      - name: Check Terraform/Tofu Formatting
+        run: tofu fmt -check terraform/
+      - name: Verify Ansible Playbook Syntax
+        run: |
+          sudo apt-get update && sudo apt-get install -y ansible
+          ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/site.yml
