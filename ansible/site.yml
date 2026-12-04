@@ -2,9 +2,10 @@
 - name: Configure baseline homelab nodes
   hosts: homelab
   become: true
+
   tasks:
-    - name: Install baseline packages and container runtime
-      apt:
+    - name: Install baseline packages
+      ansible.builtin.apt:
         name:
           - curl
           - git
@@ -12,31 +13,54 @@
           - fail2ban
           - qemu-guest-agent
           - docker.io
-          - docker-compose-plugin
+          - docker-compose
         state: present
         update_cache: true
+        cache_valid_time: 3600
 
-    - name: Deploy hardened sshd_config
-      template:
+    - name: Make sure qemu-guest-agent, docker and fail2ban are running
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - qemu-guest-agent
+        - docker
+        - fail2ban
+
+    - name: Add the ansible user to the docker group
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+    # sshd -t runs against the new file before it replaces the old one,
+    # so a typo in the template can't lock me out of the VM
+    - name: Deploy sshd_config
+      ansible.builtin.template:
         src: templates/sshd_config.j2
         dest: /etc/ssh/sshd_config
-        mode: '0600'
-      notify: restart sshd
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Restart sshd
 
+    # allow ssh BEFORE turning ufw on, otherwise the connection drops mid-play
     - name: Allow SSH in UFW
-      ufw:
+      community.general.ufw:
         rule: allow
         port: "{{ hardened_ssh_port }}"
         proto: tcp
 
-    - name: Enable UFW default deny incoming
-      ufw:
+    - name: Enable UFW with default deny on incoming
+      community.general.ufw:
         state: enabled
         policy: deny
         direction: incoming
 
   handlers:
-    - name: restart sshd
-      service:
+    - name: Restart sshd
+      ansible.builtin.service:
         name: ssh
         state: restarted
