@@ -13,11 +13,15 @@ resource "proxmox_vm_qemu" "homelab_nodes" {
   scsihw  = "virtio-scsi-single"
   os_type = "cloud-init"
 
-  disk {
-    slot    = "scsi0"
-    size    = "${each.value.disk_gb}G"
-    type    = "disk"
-    storage = var.storage
+  disks {
+    scsi {
+      scsi0 {
+        disk {
+          size    = each.value.disk_gb
+          storage = var.storage
+        }
+      }
+    }
   }
 
   network {
